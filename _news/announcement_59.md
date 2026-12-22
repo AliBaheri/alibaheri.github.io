@@ -4,8 +4,8 @@ date: 2026-10-15 09:00:00-0400
 inline: true
 ---
 
-New blog post: **“Control Language Models: what a robot foundation model is missing.”** A small feedback loop, learned on top of frozen vision and language models, gives a robot a memory, a sense of what cannot be undone, and a supervisor that knows when to stop and ask.<br>
-<a class="nblog" href="/research-notes/2026/11/14/control-language-models.html" aria-label="Read the blog post on Control Language Models"><span class="nblog-ico"><i class="fas fa-book-open" aria-hidden="true"></i></span><span class="nblog-long">Read the blog post</span><span class="nblog-short">Blog post</span><span class="nblog-go"><i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
+New blog post: **“CtrlLM: what a small control loop can add to a robot foundation model.”** A small feedback loop, learned on top of frozen vision and language models, keeps a cue the camera no longer shows, blocks actions it predicts would be hard to undo, and asks for help when it is unsure. Tested so far in two simulation studies.<br>
+<a class="nblog" href="/research-notes/2026/11/14/control-language-models.html" aria-label="Read the blog post on CtrlLM"><span class="nblog-ico"><i class="fas fa-book-open" aria-hidden="true"></i></span><span class="nblog-long">Read the blog post</span><span class="nblog-short">Blog post</span><span class="nblog-go"><i class="fas fa-arrow-right" aria-hidden="true"></i></span></a>
 
 <style>
 .ntext a.nblog {
