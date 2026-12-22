@@ -1,9 +1,9 @@
 ---
 layout: post
-title: "Control Language Models: what a robot foundation model is missing"
+title: "CtrlLM: what a small control loop can add to a robot foundation model"
 date: 2026-10-15 09:00:00-0400
 permalink: /research-notes/2026/11/14/control-language-models.html
-description: A small feedback loop, learned on top of frozen vision and language models, that gives a robot a memory, a sense of what cannot be undone, and a supervisor that knows when to stop and ask.
+description: A small feedback loop, learned on top of frozen vision and language models, that keeps a cue the camera no longer shows, blocks actions it predicts would be hard to undo, and asks for help when it is unsure. Tested so far in two simulation studies.
 tags: robotics vla runtime-assurance control-theory
 categories: research-notes
 _styles: >
@@ -406,13 +406,12 @@ _styles: >
   }
 ---
 
-<p class="cl-sub">A small feedback loop, learned on top of frozen vision and language models, that gives a robot a memory, a sense of what cannot be undone, and a supervisor that knows when to stop and ask.</p>
+<p class="cl-sub">A small feedback loop, learned on top of frozen vision and language models, that keeps a cue the camera no longer shows, blocks actions it predicts would be hard to undo, and asks for help when it is unsure. Tested so far in two simulation&nbsp;studies.</p>
 
 <p class="lede" markdown="1">
 A robot is asked to place a bowl on a plate. A second bowl already sits there. We have
-declared it fragile, but the policy was never told, and nothing inside the policy
-represents the fact that setting one bowl into the other, unlike almost everything else
-the robot does, cannot be taken back.
+declared it fragile, but the policy was never told, and nothing in its training singles
+out setting one bowl into the other as the one step that cannot be taken back.
 </p>
 
 Below is that episode twice. On the left the policy acts alone. On the right a small
@@ -426,14 +425,14 @@ learned guard checks every action before it runs.
 <aside class="cl-tldr" aria-label="Summary">
 <span class="cl-tl">TL;DR</span>
 <ul>
-<li>We introduce <b>Control Language Models (CtrlLM)</b>: a small feedback loop learned on top of <b>frozen vision and language backbones</b>. It has an observer that keeps a state, a cached operator for every skill, a <i>return cost</i> for every action, and a calibrated supervisor.</li>
+<li>We study a small feedback loop learned on top of <b>frozen vision and language backbones</b>, and call it <b>CtrlLM</b>. It has an observer that keeps a state, a cached operator for every skill, a <i>return cost</i> for every action, and a calibrated supervisor.</li>
 <li>The return cost is the predicted effort of getting back. It is trained <b>only from how logged episodes ended</b>. No action is ever labelled dangerous.</li>
-<li>In a long-horizon sorting study, the observer keeps a cue it saw once (<b>60% success against 21%</b> for a current-frame policy), the return cost flags irreversible skills before they run (<b>AUROC 0.93</b>), and the guard cuts the irreversible outcomes of four corrupted policies <b>from 30 to 2</b> in 128 episodes.</li>
-<li>Around a pretrained <b>OpenVLA</b> in LIBERO, with a fragile object the policy was never told about and no injected faults, the guard cuts contact <b>from 69 to 35</b> of 95 hazardous scenes, introduces none, and costs <b>6 ms per step</b>.</li>
+<li>In a simulated long-horizon sorting study, the observer kept a cue it saw once (<b>60% success against 21%</b> for a current-frame policy), the return cost flagged irreversible skills before they ran (<b>AUROC 0.93</b>), and the guard cut the irreversible outcomes of four corrupted policies <b>from 30 to 2</b> in 128 episodes.</li>
+<li>Around a pretrained <b>OpenVLA</b> in the LIBERO simulation benchmark, with a fragile object the policy was never told about and no injected faults, the guard cut contact <b>from 69 to 35</b> of 95 hazardous scenes, introduced none, and cost <b>6&nbsp;ms&nbsp;per&nbsp;step</b>.</li>
 </ul>
 </aside>
 
-## Three things a policy does not know
+## Three things imitation does not ask of a policy
 
 Robot foundation models map a camera image and an instruction to an action, across a
 growing range of tasks. Trained by imitation, they answer one question at every step:
@@ -442,8 +441,8 @@ taken robots a long way. Three things that matter in deployment lie outside it.
 
 <div class="cl-needs">
 <div class="cl-need"><span class="cl-nn">01</span><b class="cl-nt">Memory</b><p>A person points at a bin and steps away. Seconds later the image no longer holds the information, and re-reading the whole history with a large model makes every decision slower as the episode grows.</p><dl><dt>In control</dt><dd>a state estimator</dd><dt>In CtrlLM</dt><dd>an observer with a memory register</dd></dl></div>
-<div class="cl-need"><span class="cl-nn">02</span><b class="cl-nt">Consequences</b><p>Some actions cannot be undone, such as dropping an object off the table or knocking over a fragile item. An imitation policy has no representation of what its action will do.</p><dl><dt>In control</dt><dd>a model of the plant</dd><dt>In CtrlLM</dt><dd>skill operators and a return cost</dd></dl></div>
-<div class="cl-need"><span class="cl-nn">03</span><b class="cl-nt">Knowing when to stop</b><p>When a scene departs from the training data, the policy still outputs an action. Nothing in it says that this decision should go to a slower planner or to a person.</p><dl><dt>In control</dt><dd>a supervisor</dd><dt>In CtrlLM</dt><dd>a calibrated supervisor</dd></dl></div>
+<div class="cl-need"><span class="cl-nn">02</span><b class="cl-nt">Consequences</b><p>Some actions cannot be undone, such as dropping an object off the table or knocking over a fragile item. A policy trained only to imitate is never asked to predict what its action will do.</p><dl><dt>In control</dt><dd>a model of the plant</dd><dt>In CtrlLM</dt><dd>skill operators and a return cost</dd></dl></div>
+<div class="cl-need"><span class="cl-nn">03</span><b class="cl-nt">Knowing when to stop</b><p>When a scene departs from the training data, the policy still outputs an action. Imitation alone does not teach it when a decision should go to a slower planner or to a person.</p><dl><dt>In control</dt><dd>a supervisor</dd><dt>In CtrlLM</dt><dd>a calibrated supervisor</dd></dl></div>
 </div>
 
 Control engineering has a standard component for each need: a state estimator, a model
@@ -454,14 +453,20 @@ top of frozen foundation models, from logged episodes and how they ended.
 
 ## A feedback loop around frozen models
 
-We call the result a Control Language Model, CtrlLM for short. Skills and instructions
-enter through a frozen language model, images through a frozen vision model, and the
-decision is organized as a control loop. Only small modules on top of the frozen
-encoders are trained.
+We call the loop CtrlLM, because its structure comes from control engineering and its
+inputs from frozen language and vision models. It is a name for this loop, not a new
+kind of model. Skills and instructions enter through the language model, images through
+the vision model, and the decision is organized as a control loop. Only small modules on
+top of the frozen encoders are trained.
 
-We do not propose another policy. CtrlLM adds the state, the consequence model and the
-supervisor that these policies lack. It does not depend on which policy proposes the
-action, so it can wrap one that we did not train.
+We do not propose another policy. CtrlLM tries to add a state, a consequence model and a
+supervisor from outside the policy. It does not depend on which policy proposes the
+action, and in Study 2 we put it around one we did not train, OpenVLA.
+
+The ideas behind the parts are not new: observers and plant models come from control,
+safety filters already override a nominal controller, and conformal prediction already
+lets robot planners ask for help. What we test is whether one small loop built from them
+can be learned from logged episodes, and what it buys and costs.
 
 <div class="demo cl-loop" id="cl-loop" data-mode="exec">
 <div class="demo-head"><span class="demo-title"><span class="demo-live"><i></i>Live</span>A feedback loop around frozen models</span><span class="demo-hud"><span class="cl-seg cl-n3" role="group" aria-label="Choose what the supervisor decides"><button type="button" data-mode="exec" aria-pressed="true" class="on">Execute</button><button type="button" data-mode="block" aria-pressed="false">Block</button><button type="button" data-mode="ask" aria-pressed="false">Ask</button></span></span></div>
@@ -917,9 +922,10 @@ positions achieve?
 
 <div class="takeaway" markdown="1">
 <span class="tl">The takeaway</span>
-Robot foundation models can be given a state, a model of consequences and a supervisor
-without retraining them. Today that loop buys a stop before the irreversible step. It
-does not yet buy a finished task.
+In two simulation studies, a small loop on frozen backbones gave a robot policy a state,
+a model of consequences and a supervisor, and OpenVLA did not have to be retrained.
+Today that loop buys a stop before the irreversible step. It does not yet buy a finished
+task.
 </div>
 
 The same experiments mark the boundary of the result. The guard stops the robot instead
