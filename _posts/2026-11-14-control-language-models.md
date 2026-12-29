@@ -3,7 +3,7 @@ layout: post
 title: "CtrlLM: what a small control loop can add to a robot foundation model"
 date: 2026-10-15 09:00:00-0400
 permalink: /research-notes/2026/11/14/control-language-models.html
-description: A small feedback loop, learned on top of frozen vision and language models, that keeps a cue the camera no longer shows, blocks actions it predicts would be hard to undo, and asks for help when it is unsure. Tested so far in two simulation studies.
+description: A small feedback loop, learned on top of frozen vision and language models, that keeps a cue the camera no longer shows, blocks actions it predicts would be hard to undo, and asks for help when it is unsure.
 tags: robotics vla runtime-assurance control-theory
 categories: research-notes
 _styles: >
@@ -406,7 +406,7 @@ _styles: >
   }
 ---
 
-<p class="cl-sub">A small feedback loop, learned on top of frozen vision and language models, that keeps a cue the camera no longer shows, blocks actions it predicts would be hard to undo, and asks for help when it is unsure. Tested so far in two simulation&nbsp;studies.</p>
+<p class="cl-sub">A small feedback loop, learned on top of frozen vision and language models, that keeps a cue the camera no longer shows, blocks actions it predicts would be hard to undo, and asks for help when it is unsure.</p>
 
 <p class="lede" markdown="1">
 A robot is asked to place a bowl on a plate. A second bowl already sits there. We have
