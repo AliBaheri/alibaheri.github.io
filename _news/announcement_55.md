@@ -4,7 +4,7 @@ date: 2026-10-02 09:00:00-0400
 inline: true
 ---
 
-**[award]** Our project **“Red-Teaming and Assurance for Geometric AI in Defense Autonomy”** has been selected for funding by the **NSA** through the NCAE-C program (**$718,902**).<br>
+**[award]** Our project **“Red-Teaming and Assurance for Geometric AI in Defense Autonomy”** has been selected for funding by the **National Security Agency (NSA)** through the NCAE-C program (**$718,902**).<br>
 <a class="nvid" href="/research/#nsa-project" data-video="/assets/img/nsa-explainer.mp4" aria-label="Watch the explainer video, 1 minute 23 seconds"><span class="nvid-play"><i class="fas fa-play" aria-hidden="true"></i></span><span class="nvid-long">Watch the explainer video</span><span class="nvid-short">Watch the explainer</span><span class="nvid-dur">1:23</span></a>
 
 <style>
